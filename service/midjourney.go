@@ -121,19 +121,19 @@ func RefundMidjourneyQuota(ctx context.Context, task *model.Midjourney, reason s
 	if modelName == "" {
 		modelName = CovertMjpActionToModelName(task.Action)
 	}
+	other := model.NewLogOther()
+	other.SetPublic("task_id", task.MjId)
+	other.SetPublic("reason", reason)
 	model.RecordTaskBillingLog(model.RecordTaskBillingLogParams{
-		UserId:    task.UserId,
-		LogType:   model.LogTypeRefund,
-		Content:   "",
-		ChannelId: billingChannelId,
-		ModelName: modelName,
-		Quota:     quota,
-		TokenId:   task.TokenId,
-		Group:     task.UseGroup,
-		Other: map[string]interface{}{
-			"task_id": task.MjId,
-			"reason":  reason,
-		},
+		UserId:             task.UserId,
+		LogType:            model.LogTypeRefund,
+		Content:            "",
+		ChannelId:          billingChannelId,
+		ModelName:          modelName,
+		Quota:              quota,
+		TokenId:            task.TokenId,
+		Group:              task.UseGroup,
+		Other:              other,
 		NodeName:           task.NodeName,
 		QuotaDataCreatedAt: task.QuotaDataCreatedAt,
 		QuotaDataTracked:   task.QuotaDataTracked,
