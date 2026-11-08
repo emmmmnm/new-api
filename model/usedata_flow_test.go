@@ -205,17 +205,19 @@ func TestRecordTaskBillingLogWritesSignedQuotaAdjustments(t *testing.T) {
 
 	const createdAt int64 = 3661
 	LogQuotaData(QuotaDataLogParams{
-		UserID:    101,
-		Username:  "billing-user",
-		ModelName: "gpt-b",
-		Quota:     100,
-		Count:     1,
-		CreatedAt: createdAt,
-		TokenUsed: 40,
-		UseGroup:  "vip",
-		TokenID:   11,
-		ChannelID: 2,
-		NodeName:  "node-b",
+		UserID:              101,
+		Username:            "billing-user",
+		ModelName:           "gpt-b",
+		Quota:               100,
+		Count:               1,
+		CreatedAt:           createdAt,
+		TokenUsed:           40,
+		CacheReadTokens:     30,
+		CacheCreationTokens: 10,
+		UseGroup:            "vip",
+		TokenID:             11,
+		ChannelID:           2,
+		NodeName:            "node-b",
 	})
 	RecordTaskBillingLog(RecordTaskBillingLogParams{
 		UserId:             101,
@@ -266,6 +268,8 @@ func TestRecordTaskBillingLogWritesSignedQuotaAdjustments(t *testing.T) {
 	assert.Equal(t, 80, row.Quota)
 	assert.Equal(t, 1, row.Count)
 	assert.Equal(t, 40, row.TokenUsed)
+	assert.Equal(t, int64(30), row.CacheReadTokens)
+	assert.Equal(t, int64(10), row.CacheCreationTokens)
 	assert.Equal(t, createdAt-(createdAt%3600), row.CreatedAt)
 	var missingCount int64
 	require.NoError(t, DB.Model(&QuotaData{}).Where("user_id = ?", 102).Count(&missingCount).Error)

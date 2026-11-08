@@ -17,10 +17,9 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import assert from 'node:assert/strict'
-import { describe, test } from 'node:test'
 
-import { Window } from 'happy-dom'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, test } from 'vitest'
 
 import { SidebarProvider } from '@/components/ui/sidebar'
 
@@ -28,8 +27,8 @@ import { Header } from '../header'
 
 describe('authenticated editorial shell', () => {
   test('keeps the application header on the paper-surface hierarchy', () => {
-    const window = new Window()
-    window.document.body.innerHTML = renderToStaticMarkup(
+    const container = document.createElement('div')
+    container.innerHTML = renderToStaticMarkup(
       <SidebarProvider>
         <Header>
           <span>Application</span>
@@ -37,11 +36,10 @@ describe('authenticated editorial shell', () => {
       </SidebarProvider>
     )
 
-    const header = window.document.querySelector('header')
+    const header = container.querySelector('header')
     assert.ok(header)
     assert.equal(header.classList.contains('bg-background/95'), true)
     assert.equal(header.classList.contains('border-b'), true)
     assert.equal(header.classList.contains('backdrop-blur'), true)
-    window.close()
   })
 })

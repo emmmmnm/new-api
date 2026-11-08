@@ -17,17 +17,16 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import assert from 'node:assert/strict'
-import { describe, test } from 'node:test'
 
-import { Window } from 'happy-dom'
 import { Activity } from 'lucide-react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, test } from 'vitest'
 
 import { StatCard } from '../../ui/stat-card'
 
 function renderStatCard(value: string) {
-  const window = new Window()
-  window.document.body.innerHTML = renderToStaticMarkup(
+  const container = document.createElement('div')
+  container.innerHTML = renderToStaticMarkup(
     <div className='dashboard-overview-editorial'>
       <StatCard
         title='Usage'
@@ -39,14 +38,14 @@ function renderStatCard(value: string) {
       />
     </div>
   )
-  return window
+  return container
 }
 
 describe('dashboard overview stat card layout', () => {
   test('keeps long numeric values readable without forcing horizontal overflow', () => {
     const longValue = '123456789012345678901234567890'
-    const window = renderStatCard(longValue)
-    const value = window.document.querySelector(
+    const container = renderStatCard(longValue)
+    const value = container.querySelector(
       '[data-slot="stat-card-value"]'
     ) as HTMLElement | null
 
@@ -54,16 +53,12 @@ describe('dashboard overview stat card layout', () => {
     assert.equal(value.textContent, longValue)
     assert.equal(value.classList.contains('truncate'), false)
     assert.equal(value.classList.contains('tabular-nums'), true)
-    window.close()
   })
 
   test('exposes stable slots for the responsive card and its visualization', () => {
-    const window = renderStatCard('42')
+    const container = renderStatCard('42')
 
-    assert.ok(window.document.querySelector('[data-slot="stat-card"]'))
-    assert.ok(
-      window.document.querySelector('[data-slot="stat-card-sparkline"]')
-    )
-    window.close()
+    assert.ok(container.querySelector('[data-slot="stat-card"]'))
+    assert.ok(container.querySelector('[data-slot="stat-card-sparkline"]'))
   })
 })
